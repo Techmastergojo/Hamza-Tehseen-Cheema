@@ -1,122 +1,92 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React, { useState, useEffect } from 'react';
+import GreetingHero from './components/GreetingHero';
+import InteractiveTerminal from './components/InteractiveTerminal';
+import Manifesto from './components/Manifesto';
+import Projects from './components/Projects';
+import Chronology from './components/Chronology';
+import DsaSandbox from './components/DsaSandbox';
+import DiagnosticHud from './components/DiagnosticHud';
+import { playClick } from './utils/audio';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [theme, setTheme] = useState(() => {
+    const savedPortfolioTheme = localStorage.getItem('portfolio-theme');
+    if (savedPortfolioTheme) return savedPortfolioTheme;
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') return 'oatmeal';
+    return 'slate';
+  });
+
+  useEffect(() => {
+    document.documentElement.className = `theme-${theme}`;
+    const mappedTheme = theme === 'oatmeal' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', mappedTheme);
+    localStorage.setItem('theme', mappedTheme);
+    localStorage.setItem('portfolio-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    playClick();
+    setTheme((prev) => (prev === 'oatmeal' ? 'slate' : 'oatmeal'));
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="portfolio-app">
+      {/* Editorial Navigation */}
+      <header className="global-header">
+        <div className="container header-container">
+          <div className="logo font-serif">
+            HAMZA <span className="logo-accent">// 16</span>
+          </div>
+          <nav className="nav-links font-mono">
+            <a href="#terminal">TERMINAL</a>
+            <a href="#about">BIO</a>
+            <a href="#projects">PROJECTS</a>
+            <a href="#chronology">CHRONOLOGY</a>
+            <a href="#sandbox">SANDBOX</a>
+          </nav>
+          <button
+            onClick={toggleTheme}
+            className="theme-switcher font-mono"
+            aria-label="Toggle visual theme"
+            data-testid="theme-toggle"
+          >
+            {theme === 'oatmeal' ? 'NIGHT' : 'DAY'}
+          </button>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
+      {/* Main Content */}
+      <main>
+        <GreetingHero theme={theme} setTheme={setTheme} />
+        <InteractiveTerminal theme={theme} setTheme={setTheme} />
+        <Manifesto />
+        <Projects />
+        <Chronology />
+        <DsaSandbox />
+      </main>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      {/* Editorial Footer */}
+      <footer className="global-footer">
+        <div className="container footer-container">
+          <div className="footer-meta font-mono">
+            <span>LOC: GUJRANWALA, PAKISTAN</span>
+            <span>GRADE: 9TH STANDARD</span>
+          </div>
+          <div className="footer-center font-serif">
+            Hamza &copy; {new Date().getFullYear()}
+          </div>
+          <div className="footer-links font-mono">
+            <a href="https://github.com/hamza" target="_blank" rel="noopener noreferrer">GITHUB</a>
+            <span>/</span>
+            <a href="mailto:hamza@example.com">EMAIL</a>
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </footer>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <DiagnosticHud activeTheme={theme} setActiveTheme={setTheme} />
+    </div>
+  );
 }
 
-export default App
+export default App;
